@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAG Chat - Cliente FastAPI</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      color: #38bdf8;
+      margin-bottom: 10px;
+    }
+    .chat-box {
+      width: 90%;
+      max-width: 800px;
+      background-color: #1e293b;
+      border-radius: 12px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.3);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .messages {
+      background-color: #0f172a;
+      border-radius: 10px;
+      padding: 15px;
+      height: 60vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg {
+      max-width: 80%;
+      padding: 12px;
+      border-radius: 10px;
+      line-height: 1.4;
+      word-wrap: break-word;
+    }
+    .user {
+      align-self: flex-end;
+      background-color: #06b6d4;
+      color: #0f172a;
+    }
+    .bot {
+      align-self: flex-start;
+      background-color: #1e293b;
+      color: #f8fafc;
+    }
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    textarea {
+      resize: none;
+      border: none;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 14px;
+      background-color: #334155;
+      color: white;
+      min-height: 50px;
+      outline: none;
+    }
+    input[type="file"] {
+      color: #e2e8f0;
+    }
+    button {
+      background-color: #38bdf8;
+      color: #0f172a;
+      font-weight: bold;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    button:hover {
+      background-color: #0ea5e9;
+    }
+    .status {
+      font-size: 13px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <h1>💬 Chat con RAG (FastAPI + OpenAI)</h1>
+
+  <div class="chat-box">
+    <div class="messages" id="messages"></div>
+
+    <form id="ragForm">
+      <label>Sube un archivo .txt:</label>
+      <input type="file" id="fileInput" name="file" accept=".txt" required />
+
+      <label>Tu pregunta:</label>
+      <textarea id="messageInput" name="message" placeholder="Escribe tu pregunta..." required></textarea>
+
+      <button type="submit">Enviar</button>
+      <div class="status" id="status"></div>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById("ragForm");
+    const messages = document.getElementById("messages");
+    const status = document.getElementById("status");
+
+    // Cambia este endpoint si usas otro puerto o dominio
+    const API_URL = "http://127.0.0.1:8000/rag-chat";
+
+    // Mostrar mensajes en la interfaz
+    function addMessage(text, sender) {
+      const msg = document.createElement("div");
+      msg.classList.add("msg", sender);
+      msg.innerHTML = text.replace(/\n/g, "<br>");
+      messages.appendChild(msg);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const file = document.getElementById("fileInput").files[0];
+      const message = document.getElementById("messageInput").value.trim();
+
+      if (!file || !message) {
+        alert("Por favor, sube un archivo .txt y escribe tu pregunta.");
+        return;
+      }
+
+      addMessage(`<b>Tú:</b> ${message}`, "user");
+      document.getElementById("messageInput").value = "";
+      status.textContent = "⌛ Procesando...";
+
+      const formData = new FormData();
+      formData.append("message", message);
+      formData.append("file", file);
+
+      try {
+        const response = await fetch(API_URL, {
+          method: "POST",
+          body: formData,
+        });
+
+        if (!response.ok) {
+          throw new Error("Error en el servidor (" + response.status + ")");
+        }
+
+        const data = await response.json();
+        addMessage(`<b>Asistente:</b> ${data.response}`, "bot");
+        status.textContent = "";
+      } catch (err) {
+        console.error(err);
+        addMessage(`<b>Error:</b> ${err.message}`, "bot");
+        status.textContent = "";
+      }
+    });
+  </script>
+</body>
+</html>
+le 

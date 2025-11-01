@@ -1,0 +1,3 @@
+La inteligencia artificial (IA) es un campo de la informática que se centra en crear sistemas capaces de realizar tareas que normalmente requieren inteligencia humana, como el razonamiento, el aprendizaje, la percepción y la comprensión del lenguaje natural.
+
+Las redes neuronales y los modelos de lenguaje, como los desarrollados por OpenAI, son ejemplos de tecnologías que han permitido grandes avances en el procesamiento de texto y generación de respuestas automáticas.
